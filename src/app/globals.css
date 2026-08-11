@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/*
+  Ledger-inspired palette: a warm, paper-like neutral base (not clinical
+  white/black) with a single teal-green accent that reads as "money/growth"
+  without leaning on the generic SaaS-blue or AI-cliche terracotta. Dollar
+  amounts use the mono font for a tabular, ledger feel — the one signature
+  touch that's specific to a finance app rather than decoration.
+
+  `color-scheme` below tells the browser this page handles both modes
+  itself, so it stops guessing and force-inverting colors.
+*/
+:root {
+  color-scheme: light dark;
+
+  --background: #f7f5f2;
+  --surface: #ffffff;
+  --surface-hover: #f0eee9;
+  --border: #e5e1da;
+  --foreground: #1c1b19;
+  --muted: #6b675f;
+  --accent: #2f6f5e;
+  --accent-foreground: #ffffff;
+  --positive: #2f6f5e;
+  --negative: #1c1b19;
+  --expense: #a8623f;
+
+  /* Chart category palette — distinct enough to tell apart at a glance,
+     muted enough to sit next to the accent without competing with it. */
+  --chart-1: #2f6f5e;
+  --chart-2: #4f6b8a;
+  --chart-3: #a8623f;
+  --chart-4: #8a7a3f;
+  --chart-5: #6b5b8a;
+  --chart-6: #3f8a7a;
+  --chart-7: #8a4f6b;
+  --chart-8: #6b675f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121317;
+    --surface: #1a1b20;
+    --surface-hover: #202126;
+    --border: #2c2d33;
+    --foreground: #ede9e3;
+    --muted: #9b978d;
+    --accent: #4fa98a;
+    --accent-foreground: #0f1310;
+    --positive: #4fa98a;
+    --negative: #ede9e3;
+    --expense: #d18a63;
+
+    --chart-1: #4fa98a;
+    --chart-2: #7f9fc7;
+    --chart-3: #d18a63;
+    --chart-4: #c7b567;
+    --chart-5: #a58fd1;
+    --chart-6: #67c7b0;
+    --chart-7: #c76fa0;
+    --chart-8: #9b978d;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --color-expense: var(--expense);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+}

@@ -1,0 +1,104 @@
+// Prisma schema — Phase 1 models only (Users, Accounts, Transactions).
+// We'll add Budgets, Goals, and RecurringPayments in later phases.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  clerkId   String   @unique // maps to the Clerk auth user
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  accounts Account[]
+  budgets  Budget[]
+
+  @@map("users")
+}
+
+model Budget {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Category is Plaid's personal_finance_category value (e.g.
+  // "FOOD_AND_DRINK") — matches userCategory on Transaction, so
+  // spend-vs-limit can be computed with a direct join, no mapping table.
+  category     String
+  monthlyLimit Decimal  @db.Decimal(12, 2)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // One budget per category per user — setting a new limit for a
+  // category should update the existing budget, not create a duplicate.
+  @@unique([userId, category])
+  @@map("budgets")
+}
+
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Plaid identifiers — needed to fetch/refresh data and to know which
+  // item (bank connection) this account belongs to.
+  plaidAccessToken  String   // store encrypted in production, never plain text
+  plaidItemId       String
+  plaidAccountId    String   @unique
+  plaidCursor       String?  // tracks pagination position for transactionsSync
+
+  institutionName   String
+  accountName       String
+  accountType       String   // e.g. "depository", "credit"
+  accountSubtype    String?  // e.g. "checking", "savings", "credit card"
+  currentBalance    Decimal  @db.Decimal(12, 2)
+  availableBalance  Decimal? @db.Decimal(12, 2)
+  isoCurrencyCode   String   @default("USD")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  transactions Transaction[]
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+model Transaction {
+  id                String   @id @default(cuid())
+  accountId         String
+  account           Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  plaidTransactionId String  @unique
+
+  merchantName      String?
+  description       String  // Plaid's raw "name" field, fallback if no merchant
+  amount            Decimal @db.Decimal(12, 2) // Plaid convention: positive = money out, negative = money in
+  isoCurrencyCode   String  @default("USD")
+  date              DateTime @db.Date
+
+  // Plaid's own category, kept as-is so we never lose the source data.
+  plaidCategory     String?
+  // Our own category, defaults to plaidCategory but user can override —
+  // this is what powers charts/insights/budgets.
+  userCategory      String?
+
+  pending           Boolean  @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([accountId])
+  @@index([date])
+  @@index([userCategory])
+  @@map("transactions")
+}
