@@ -26,7 +26,7 @@ export default function AppNav({ active }: { active: Page }) {
             </Link>
           ))}
         </div>
-        <UserButton afterSignOutUrl="/" />
+        <UserButton />
       </div>
     </nav>
   );

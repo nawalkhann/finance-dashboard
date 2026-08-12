@@ -13,6 +13,7 @@ import {
   Cell,
   CartesianGrid,
 } from "recharts";
+import type { ValueType, NameType } from "recharts/types/component/DefaultTooltipContent";
 
 // Theme-aware palette pulled from CSS variables (defined in globals.css
 // for both light and dark) rather than fixed hex values — this way the
@@ -76,9 +77,9 @@ export function CategoryBreakdownChart({ data }: { data: CategorySlice[] }) {
           wrapperStyle={{ ...legendStyle, paddingTop: 12 }}
         />
         <Tooltip
-          formatter={(value: number, name: string) => [
-            `$${value.toFixed(2)}`,
-            formatCategory(name),
+          formatter={(value: ValueType | undefined, name: NameType | undefined) => [
+            `$${Number(value ?? 0).toFixed(2)}`,
+            formatCategory(String(name ?? "")),
           ]}
           contentStyle={tooltipStyle}
         />
@@ -108,7 +109,10 @@ export function MonthlyTrendChart({ data }: { data: MonthlyPoint[] }) {
           tickLine={false}
           width={50}
         />
-        <Tooltip formatter={(value: number) => `$${value.toFixed(2)}`} contentStyle={tooltipStyle} />
+        <Tooltip
+          formatter={(value: ValueType | undefined) => `$${Number(value ?? 0).toFixed(2)}`}
+          contentStyle={tooltipStyle}
+        />
         <Legend wrapperStyle={legendStyle} />
         <Bar dataKey="income" fill="var(--positive)" radius={[4, 4, 0, 0]} />
         <Bar dataKey="expenses" fill="var(--expense)" radius={[4, 4, 0, 0]} />

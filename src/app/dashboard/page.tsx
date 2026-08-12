@@ -46,6 +46,8 @@ export default async function DashboardPage() {
     .filter((a) => LIABILITY_TYPES.has(a.accountType))
     .reduce((sum, a) => sum + a.currentBalance.toNumber(), 0);
   const netWorthSplit = assets - liabilities;
+  const assetAccounts = accounts.filter((a) => !LIABILITY_TYPES.has(a.accountType));
+  const liabilityAccounts = accounts.filter((a) => LIABILITY_TYPES.has(a.accountType));
 
   // Spending by category — Plaid convention: positive amount = money
   // out, so this only sums outgoing transactions, not the whole ledger.
@@ -149,20 +151,61 @@ export default async function DashboardPage() {
             </div>
           </section>
 
-          <section className="mb-10 grid gap-3 sm:grid-cols-2">
-            {accounts.map((account) => (
-              <div
-                key={account.id}
-                className="rounded-xl border border-border bg-surface p-4 transition-colors hover:bg-surface-hover"
-              >
-                <p className="text-xs text-muted">{account.institutionName}</p>
-                <p className="mt-1 font-medium">{account.accountName}</p>
-                <p className="mt-2 font-mono text-lg font-semibold tabular-nums">
-                  ${account.currentBalance.toString()}
-                </p>
+          <div className="mb-10 space-y-6">
+            {assetAccounts.length > 0 && (
+              <div>
+                <div className="mb-2 flex items-baseline justify-between">
+                  <h2 className="text-sm font-medium uppercase tracking-wide text-muted">
+                    Assets
+                  </h2>
+                  <p className="font-mono text-sm tabular-nums text-muted">
+                    ${assets.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {assetAccounts.map((account) => (
+                    <div
+                      key={account.id}
+                      className="rounded-xl border border-border bg-surface p-4 transition-colors hover:bg-surface-hover"
+                    >
+                      <p className="text-xs text-muted">{account.institutionName}</p>
+                      <p className="mt-1 font-medium">{account.accountName}</p>
+                      <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-positive">
+                        ${account.currentBalance.toString()}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
-            ))}
-          </section>
+            )}
+
+            {liabilityAccounts.length > 0 && (
+              <div>
+                <div className="mb-2 flex items-baseline justify-between">
+                  <h2 className="text-sm font-medium uppercase tracking-wide text-muted">
+                    Liabilities
+                  </h2>
+                  <p className="font-mono text-sm tabular-nums text-muted">
+                    ${liabilities.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  </p>
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {liabilityAccounts.map((account) => (
+                    <div
+                      key={account.id}
+                      className="rounded-xl border border-border bg-surface p-4 transition-colors hover:bg-surface-hover"
+                    >
+                      <p className="text-xs text-muted">{account.institutionName}</p>
+                      <p className="mt-1 font-medium">{account.accountName}</p>
+                      <p className="mt-2 font-mono text-lg font-semibold tabular-nums text-expense">
+                        ${account.currentBalance.toString()}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
 
           <section>
             <div className="mb-3 flex items-center justify-between">
