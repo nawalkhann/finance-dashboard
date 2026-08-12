@@ -1,4 +1,4 @@
-# Finance Dashboard — Phase 4
+# Finance Dashboard 
 
 A full-stack personal finance dashboard.
 
